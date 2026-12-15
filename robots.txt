@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://boxed-dev.github.io/cronshift/sitemap.xml

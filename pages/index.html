@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cron guides | CronShift</title>
+  <meta name="description" content="Cron expressions for common schedules and guides for converting cron to systemd timers, GitHub Actions, Kubernetes CronJobs and AWS EventBridge.">
+  <link rel="canonical" href="https://boxed-dev.github.io/cronshift/pages/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CronShift">
+  <meta property="og:title" content="Cron guides">
+  <meta property="og:description" content="Cron expressions for common schedules and guides for converting cron to systemd timers, GitHub Actions, Kubernetes CronJobs and AWS EventBridge.">
+  <meta property="og:url" content="https://boxed-dev.github.io/cronshift/pages/">
+  <meta property="og:image" content="https://boxed-dev.github.io/cronshift/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316202A'/%3E%3Cpath d='M7 9h18M7 16h18M7 23h18' stroke='%2346596B' stroke-width='2'/%3E%3Cpath d='M11 6v6M19 13v6M15 20v6' stroke='%235CC8F2' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../styles.css">
+  <!-- ANALYTICS: privacy-friendly analytics snippet would go here (owner decision; none loaded). -->
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-row">
+      <a class="brand" href="../" aria-label="CronShift home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9h22M5 16h22M5 23h22" class="rail"/><path d="M11 6v6M19 13v6M15 20v6" class="tick"/></svg>
+        <span>CronShift</span>
+      </a>
+      <nav aria-label="Site">
+        <a href="./">Guides</a>
+        <a href="../">Open the tool</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap page">
+    <h1>Cron guides</h1>
+    <div class="prose">
+      <p>Common schedules and conversions, each with the expression in every format CronShift supports. Every page links to the tool pre-filled so you can change the time zone and see the next runs.</p>
+    </div>
+    <ul class="guide-list">
+      <li><a href="cron-every-minute/">Cron every minute</a> <code>* * * * *</code></li>
+      <li><a href="cron-every-5-minutes/">Cron every 5 minutes</a> <code>*/5 * * * *</code></li>
+      <li><a href="cron-every-10-minutes/">Cron every 10 minutes</a> <code>*/10 * * * *</code></li>
+      <li><a href="cron-every-15-minutes/">Cron every 15 minutes</a> <code>*/15 * * * *</code></li>
+      <li><a href="cron-every-30-minutes/">Cron every 30 minutes</a> <code>*/30 * * * *</code></li>
+      <li><a href="cron-every-hour/">Cron every hour</a> <code>0 * * * *</code></li>
+      <li><a href="cron-every-2-hours/">Cron every 2 hours</a> <code>0 */2 * * *</code></li>
+      <li><a href="cron-every-day-at-midnight/">Cron every day at midnight</a> <code>0 0 * * *</code></li>
+      <li><a href="cron-every-day-at-9am/">Cron every day at 9am</a> <code>0 9 * * *</code></li>
+      <li><a href="cron-every-monday-at-9am/">Cron every Monday at 9am</a> <code>0 9 * * 1</code></li>
+      <li><a href="cron-weekdays-only/">Cron on weekdays only</a> <code>0 9 * * 1-5</code></li>
+      <li><a href="cron-weekends-only/">Cron on weekends only</a> <code>0 10 * * 0,6</code></li>
+      <li><a href="cron-twice-a-day/">Cron twice a day</a> <code>0 0,12 * * *</code></li>
+      <li><a href="cron-first-day-of-month/">Cron on the first day of the month</a> <code>0 0 1 * *</code></li>
+      <li><a href="cron-last-day-of-month/">Cron on the last day of the month</a> <code>0 0 0 L * ?</code></li>
+      <li><a href="cron-first-monday-of-month/">Cron on the first Monday of the month</a> <code>0 0 9 ? * 2#1</code></li>
+      <li><a href="cron-to-systemd-timer/">Convert cron to a systemd timer</a> <code>30 2 * * 1-5</code></li>
+      <li><a href="cron-to-github-actions-schedule/">Convert cron to a GitHub Actions schedule</a> <code>0 9 * * 1-5</code></li>
+      <li><a href="cron-to-kubernetes-cronjob/">Convert cron to a Kubernetes CronJob</a> <code>*/15 9-17 * * 1-5</code></li>
+      <li><a href="aws-eventbridge-cron-vs-cron/">AWS EventBridge cron vs cron</a> <code>cron(0 18 ? * MON-FRI *)</code></li>
+      <li><a href="cron-day-of-month-and-day-of-week/">Cron day-of-month and day-of-week: why both means OR</a> <code>0 0 1,15 * 1</code></li>
+      <li><a href="cron-time-zones-and-dst/">Cron, time zones and daylight saving time</a> <code>30 2 * * *</code></li>
+    </ul>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <p class="privacy"><strong>Runs entirely in your browser. Nothing is uploaded.</strong> No cookies, no analytics, no third-party requests.</p>
+      <p>Spotted a mistake? <a href="https://github.com/boxed-dev/cronshift/issues/new">Send feedback</a>.</p>
+      <p class="small">Expressions on this page are generated by the same code as the CronShift tool. Platform behaviour per public documentation as of December 2026.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Convert cron to a Kubernetes CronJob | CronShift</title>
+  <meta name="description" content="Convert cron to a Kubernetes CronJob: Every 15 minutes from 09:00 through 17:45, on weekdays (Monday to Friday). The expression for crontab, Kubernetes, GitHub Actions, systemd, EventBridge, Quartz, Vercel and Cloudflare, with caveats.">
+  <link rel="canonical" href="https://boxed-dev.github.io/cronshift/pages/cron-to-kubernetes-cronjob/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CronShift">
+  <meta property="og:title" content="Convert cron to a Kubernetes CronJob">
+  <meta property="og:description" content="Convert cron to a Kubernetes CronJob: Every 15 minutes from 09:00 through 17:45, on weekdays (Monday to Friday). The expression for crontab, Kubernetes, GitHub Actions, systemd, EventBridge, Quartz, Vercel and Cloudflare, with caveats.">
+  <meta property="og:url" content="https://boxed-dev.github.io/cronshift/pages/cron-to-kubernetes-cronjob/">
+  <meta property="og:image" content="https://boxed-dev.github.io/cronshift/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316202A'/%3E%3Cpath d='M7 9h18M7 16h18M7 23h18' stroke='%2346596B' stroke-width='2'/%3E%3Cpath d='M11 6v6M19 13v6M15 20v6' stroke='%235CC8F2' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../styles.css">
+  <!-- ANALYTICS: privacy-friendly analytics snippet would go here (owner decision; none loaded). -->
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-row">
+      <a class="brand" href="../../" aria-label="CronShift home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9h22M5 16h22M5 23h22" class="rail"/><path d="M11 6v6M19 13v6M15 20v6" class="tick"/></svg>
+        <span>CronShift</span>
+      </a>
+      <nav aria-label="Site">
+        <a href="../">Guides</a>
+        <a href="../../">Open the tool</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap page">
+    <p class="crumbs"><a href="../">Guides</a></p>
+    <h1>Convert cron to a Kubernetes CronJob</h1>
+    <div class="answer">
+      <code>*/15 9-17 * * 1-5</code>
+      <a class="button" href="../../?expr=*/15+9-17+*+*+1-5&amp;tz=Europe/Berlin">Open in CronShift</a>
+    </div>
+    <div class="prose">
+      <p><strong>Every 15 minutes from 09:00 through 17:45, on weekdays (Monday to Friday).</strong> (in Europe/Berlin)</p>
+      <p>A Kubernetes CronJob takes the same five-field cron in <code>spec.schedule</code>. Since Kubernetes 1.27 you can add <code>spec.timeZone</code> with an IANA zone, so the schedule doesn't have to be converted to UTC.</p>
+      <h2>Fields that matter</h2>
+      <p><code>concurrencyPolicy: Forbid</code> stops a new Job while the last one runs. <code>startingDeadlineSeconds</code> decides whether a run missed while the controller was down still starts. <code>successfulJobsHistoryLimit</code> and <code>failedJobsHistoryLimit</code> control how many finished Jobs are kept.</p>
+      <h2>Day-of-month and day-of-week</h2>
+      <p>Kubernetes uses the same OR rule as cron when both day fields are set. One difference: some crons treat a <code>*/2</code> day field as "unrestricted" and Kubernetes doesn't, so avoid mixing <code>*/n</code> with the other day field. CronShift never writes that form.</p>
+      <h2>Kubernetes snippet</h2>
+      <pre><code>apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: my-job
+spec:
+  schedule: &quot;*/15 9-17 * * 1-5&quot;
+  timeZone: &quot;Europe/Berlin&quot;
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: my-job
+              image: busybox:1.36
+              command: [&quot;sh&quot;, &quot;-c&quot;, &quot;date; echo run&quot;]</code></pre>
+    </div>
+    <h2>In every format (from Europe/Berlin)</h2>
+    <table class="formats">
+      <thead><tr><th scope="col">Target</th><th scope="col">Expression</th><th scope="col">Status</th><th scope="col">Note</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">crontab</th><td><code>*/15 9-17 * * 1-5</code></td><td class="st st-exact">Exact</td><td></td></tr>
+      <tr><th scope="row">Kubernetes</th><td><code>*/15 9-17 * * 1-5</code></td><td class="st st-exact">Exact</td><td></td></tr>
+      <tr><th scope="row">GitHub Actions</th><td><code>*/15 8-16 * * 1-5</code></td><td class="st st-approx">Approximate</td><td>Only UTC is supported, so this is shifted for Europe/Berlin at UTC+1 (its offset on 2027-01-15). From 2027-03-28 Europe/Berlin is UTC+2 and these runs land 1 hour later in local time. Swap in the UTC+2 version at each DST change, or accept the drift.</td></tr>
+      <tr><th scope="row">systemd</th><td><code>Mon..Fri *-*-* 09..17:00/15:00 Europe/Berlin</code></td><td class="st st-exact">Exact</td><td></td></tr>
+      <tr><th scope="row">AWS EventBridge</th><td><code>cron(0/15 9-17 ? * MON-FRI *)</code></td><td class="st st-exact">Exact</td><td>EventBridge rules: Only UTC is supported, so this is shifted for Europe/Berlin at UTC+1 (its offset on 2027-01-15). From 2027-03-28 Europe/Berlin is UTC+2 and these runs land 1 hour later in local time. Swap in the UTC+2 version at each DST change, or accept the drift. EventBridge Scheduler avoids this.</td></tr>
+      <tr><th scope="row">Quartz</th><td><code>0 0/15 9-17 ? * MON-FRI</code></td><td class="st st-exact">Exact</td><td></td></tr>
+      <tr><th scope="row">Vercel Cron</th><td><code>*/15 8-16 * * 1-5</code></td><td class="st st-approx">Approximate</td><td>Only UTC is supported, so this is shifted for Europe/Berlin at UTC+1 (its offset on 2027-01-15). From 2027-03-28 Europe/Berlin is UTC+2 and these runs land 1 hour later in local time. Swap in the UTC+2 version at each DST change, or accept the drift.</td></tr>
+      <tr><th scope="row">Cloudflare Workers</th><td><code>*/15 8-16 * * MON-FRI</code></td><td class="st st-approx">Approximate</td><td>Only UTC is supported, so this is shifted for Europe/Berlin at UTC+1 (its offset on 2027-01-15). From 2027-03-28 Europe/Berlin is UTC+2 and these runs land 1 hour later in local time. Swap in the UTC+2 version at each DST change, or accept the drift.</td></tr>
+      </tbody>
+    </table>
+    <p class="small muted">UTC-only conversions use the offset in effect on 2027-01-15. Open the tool for your own time zone, the next run times and DST warnings.</p>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <p class="privacy"><strong>Runs entirely in your browser. Nothing is uploaded.</strong> No cookies, no analytics, no third-party requests.</p>
+      <p>Spotted a mistake? <a href="https://github.com/boxed-dev/cronshift/issues/new">Send feedback</a>.</p>
+      <p class="small">Expressions on this page are generated by the same code as the CronShift tool. Platform behaviour per public documentation as of December 2026.</p>
+    </div>
+  </footer>
+</body>
+</html>

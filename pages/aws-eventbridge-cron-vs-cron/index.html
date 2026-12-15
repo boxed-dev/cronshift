@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AWS EventBridge cron vs cron | CronShift</title>
+  <meta name="description" content="AWS EventBridge cron vs cron: At 18:00, on weekdays (Monday to Friday). The expression for crontab, Kubernetes, GitHub Actions, systemd, EventBridge, Quartz, Vercel and Cloudflare, with caveats.">
+  <link rel="canonical" href="https://boxed-dev.github.io/cronshift/pages/aws-eventbridge-cron-vs-cron/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CronShift">
+  <meta property="og:title" content="AWS EventBridge cron vs cron">
+  <meta property="og:description" content="AWS EventBridge cron vs cron: At 18:00, on weekdays (Monday to Friday). The expression for crontab, Kubernetes, GitHub Actions, systemd, EventBridge, Quartz, Vercel and Cloudflare, with caveats.">
+  <meta property="og:url" content="https://boxed-dev.github.io/cronshift/pages/aws-eventbridge-cron-vs-cron/">
+  <meta property="og:image" content="https://boxed-dev.github.io/cronshift/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316202A'/%3E%3Cpath d='M7 9h18M7 16h18M7 23h18' stroke='%2346596B' stroke-width='2'/%3E%3Cpath d='M11 6v6M19 13v6M15 20v6' stroke='%235CC8F2' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../styles.css">
+  <!-- ANALYTICS: privacy-friendly analytics snippet would go here (owner decision; none loaded). -->
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-row">
+      <a class="brand" href="../../" aria-label="CronShift home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9h22M5 16h22M5 23h22" class="rail"/><path d="M11 6v6M19 13v6M15 20v6" class="tick"/></svg>
+        <span>CronShift</span>
+      </a>
+      <nav aria-label="Site">
+        <a href="../">Guides</a>
+        <a href="../../">Open the tool</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap page">
+    <p class="crumbs"><a href="../">Guides</a></p>
+    <h1>AWS EventBridge cron vs cron</h1>
+    <div class="answer">
+      <code>cron(0 18 ? * MON-FRI *)</code>
+      <a class="button" href="../../?expr=cron%280+18+%3F+*+MON-FRI+*%29&amp;from=eventbridge&amp;tz=UTC">Open in CronShift</a>
+    </div>
+    <div class="prose">
+      <p><strong>At 18:00, on weekdays (Monday to Friday).</strong></p>
+      <p>EventBridge wraps a six-field expression in <code>cron( )</code>: minute, hour, day-of-month, month, day-of-week, <em>year</em>. <code>cron(0 18 ? * MON-FRI *)</code> is 18:00 on weekdays, which is <code>0 18 * * 1-5</code> in standard cron.</p>
+      <h2>The differences that bite</h2>
+      <ul>
+<li>One of day-of-month and day-of-week must be <code>?</code>. You can't set both, so cron's "the 1st or any Monday" needs two rules.</li>
+<li>Weekdays are 1–7 with 1 = Sunday (cron: 0–6, 0 = Sunday). Use names to avoid the shift.</li>
+<li>There's a sixth field for the year, and <code>L</code>, <code>W</code> and <code>#</code> work: <code>cron(0 12 L * ? *)</code> is noon on the last day of the month, <code>cron(0 9 ? * 2#1 *)</code> the first Monday.</li>
+<li>No seconds field (Quartz has one; EventBridge doesn't).</li>
+<li>Rules run in UTC. EventBridge Scheduler accepts a time zone (<code>--schedule-expression-timezone</code>).</li>
+</ul>
+      <h2>rate() expressions</h2>
+      <p><code>rate(5 minutes)</code> runs every five minutes counted from when the rule is created, not on clock boundaries. Use <code>1 minute</code>/<code>1 hour</code>/<code>1 day</code> for a value of 1 and the plural otherwise; EventBridge rejects the mismatch.</p>
+      <h2>AWS EventBridge snippet</h2>
+      <pre><code># EventBridge Scheduler (time zone aware)
+aws scheduler create-schedule --name my-job \
+  --schedule-expression &quot;cron(0 18 ? * MON-FRI *)&quot; \
+  --schedule-expression-timezone &quot;UTC&quot; \
+  --flexible-time-window Mode=OFF \
+  --target '{&quot;Arn&quot;:&quot;&lt;target-arn&gt;&quot;,&quot;RoleArn&quot;:&quot;&lt;role-arn&gt;&quot;}'
+
+# EventBridge rule (UTC only)
+aws events put-rule --name my-job --schedule-expression &quot;cron(0 18 ? * MON-FRI *)&quot;</code></pre>
+    </div>
+    <h2>In every format</h2>
+    <table class="formats">
+      <thead><tr><th scope="col">Target</th><th scope="col">Expression</th><th scope="col">Status</th><th scope="col">Note</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">crontab</th><td><code>0 18 * * 1-5</code></td><td class="st st-exact">Exact</td><td></td></tr>
+      <tr><th scope="row">Kubernetes</th><td><code>0 18 * * 1-5</code></td><td class="st st-exact">Exact</td><td></td></tr>
+      <tr><th scope="row">GitHub Actions</th><td><code>0 18 * * 1-5</code></td><td class="st st-exact">Exact</td><td></td></tr>
+      <tr><th scope="row">systemd</th><td><code>Mon..Fri *-*-* 18:00:00 UTC</code></td><td class="st st-exact">Exact</td><td></td></tr>
+      <tr><th scope="row">AWS EventBridge</th><td><code>cron(0 18 ? * MON-FRI *)</code></td><td class="st st-exact">Exact</td><td></td></tr>
+      <tr><th scope="row">Quartz</th><td><code>0 0 18 ? * MON-FRI</code></td><td class="st st-exact">Exact</td><td></td></tr>
+      <tr><th scope="row">Vercel Cron</th><td><code>0 18 * * 1-5</code></td><td class="st st-exact">Exact</td><td></td></tr>
+      <tr><th scope="row">Cloudflare Workers</th><td><code>0 18 * * MON-FRI</code></td><td class="st st-exact">Exact</td><td></td></tr>
+      </tbody>
+    </table>
+    <p class="small muted">UTC-only conversions use the offset in effect on 2027-01-15. Open the tool for your own time zone, the next run times and DST warnings.</p>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <p class="privacy"><strong>Runs entirely in your browser. Nothing is uploaded.</strong> No cookies, no analytics, no third-party requests.</p>
+      <p>Spotted a mistake? <a href="https://github.com/boxed-dev/cronshift/issues/new">Send feedback</a>.</p>
+      <p class="small">Expressions on this page are generated by the same code as the CronShift tool. Platform behaviour per public documentation as of December 2026.</p>
+    </div>
+  </footer>
+</body>
+</html>

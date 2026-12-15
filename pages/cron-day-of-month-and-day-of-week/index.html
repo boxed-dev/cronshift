@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cron day-of-month and day-of-week: why both means OR | CronShift</title>
+  <meta name="description" content="Cron day-of-month and day-of-week: why both means OR: At 00:00, on the 1st and 15th of the month, and also on Mondays (either one is enough). The expression for crontab, Kubernetes, GitHub Actions, systemd, EventBridge, Quartz, Vercel and Cloudflare, with caveats.">
+  <link rel="canonical" href="https://boxed-dev.github.io/cronshift/pages/cron-day-of-month-and-day-of-week/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CronShift">
+  <meta property="og:title" content="Cron day-of-month and day-of-week: why both means OR">
+  <meta property="og:description" content="Cron day-of-month and day-of-week: why both means OR: At 00:00, on the 1st and 15th of the month, and also on Mondays (either one is enough). The expression for crontab, Kubernetes, GitHub Actions, systemd, EventBridge, Quartz, Vercel and Cloudflare, with caveats.">
+  <meta property="og:url" content="https://boxed-dev.github.io/cronshift/pages/cron-day-of-month-and-day-of-week/">
+  <meta property="og:image" content="https://boxed-dev.github.io/cronshift/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316202A'/%3E%3Cpath d='M7 9h18M7 16h18M7 23h18' stroke='%2346596B' stroke-width='2'/%3E%3Cpath d='M11 6v6M19 13v6M15 20v6' stroke='%235CC8F2' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../styles.css">
+  <!-- ANALYTICS: privacy-friendly analytics snippet would go here (owner decision; none loaded). -->
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-row">
+      <a class="brand" href="../../" aria-label="CronShift home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9h22M5 16h22M5 23h22" class="rail"/><path d="M11 6v6M19 13v6M15 20v6" class="tick"/></svg>
+        <span>CronShift</span>
+      </a>
+      <nav aria-label="Site">
+        <a href="../">Guides</a>
+        <a href="../../">Open the tool</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap page">
+    <p class="crumbs"><a href="../">Guides</a></p>
+    <h1>Cron day-of-month and day-of-week: why both means OR</h1>
+    <div class="answer">
+      <code>0 0 1,15 * 1</code>
+      <a class="button" href="../../?expr=0+0+1%2C15+*+1&amp;tz=UTC">Open in CronShift</a>
+    </div>
+    <div class="prose">
+      <p><strong>At 00:00, on the 1st and 15th of the month, and also on Mondays (either one is enough).</strong></p>
+      <p>When both day fields are restricted, standard cron runs on days that match <em>either</em> one. <code>0 0 1,15 * 1</code> runs on the 1st, the 15th, and every Monday, not "the 1st and 15th if they're Mondays".</p>
+      <h2>Where this differs</h2>
+      <p>systemd ANDs weekday and date. Quartz and EventBridge forbid setting both (one must be <code>?</code>), so the OR needs two triggers, and on days matching both the job runs twice. Vercel also refuses both fields at once. CronShift shows each of these and the workaround.</p>
+      <h2>The &quot;*/2&quot; trap</h2>
+      <p>In Vixie cron and cronie a day field that starts with <code>*</code> counts as unrestricted, even <code>*/2</code>, so <code>0 0 */2 * 1</code> means "Mondays that are odd dates" there. Kubernetes reads the same line as OR. Write <code>1-31/2</code> if you mean the restriction.</p>
+      <h2>Getting AND in crontab</h2>
+      <p>Schedule one field and test the other in the shell: <code>0 9 * * 1  [ &quot;$(date +\%d)&quot; -le 7 ] &amp;&amp; command</code> runs on the first Monday.</p>
+      
+    </div>
+    <h2>In every format</h2>
+    <table class="formats">
+      <thead><tr><th scope="col">Target</th><th scope="col">Expression</th><th scope="col">Status</th><th scope="col">Note</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">crontab</th><td><code>0 0 1,15 * 1</code></td><td class="st st-exact">Exact</td><td></td></tr>
+      <tr><th scope="row">Kubernetes</th><td><code>0 0 1,15 * 1</code></td><td class="st st-exact">Exact</td><td></td></tr>
+      <tr><th scope="row">GitHub Actions</th><td><code>0 0 1,15 * 1</code></td><td class="st st-exact">Exact</td><td>GitHub doesn't document how it combines day-of-month and day-of-week; standard cron runs when EITHER matches. For certainty use two &quot;- cron:&quot; entries.</td></tr>
+      <tr><th scope="row">systemd</th><td><code>*-*-01,15 00:00:00 UTC</code><br><code>Mon *-*-* 00:00:00 UTC</code></td><td class="st st-exact">Exact</td><td></td></tr>
+      <tr><th scope="row">AWS EventBridge</th><td><code>cron(0 0 1,15 * ? *)</code><br><code>cron(0 0 ? * MON *)</code></td><td class="st st-approx">Approximate</td><td>EventBridge can't OR day-of-month with day-of-week, so this uses two schedules. On days matching both, the job runs twice; make it idempotent or skip one.</td></tr>
+      <tr><th scope="row">Quartz</th><td><code>0 0 0 1,15 * ?</code><br><code>0 0 0 ? * MON</code></td><td class="st st-approx">Approximate</td><td>Quartz can't OR day-of-month with day-of-week, so this uses two schedules. On days matching both, the job runs twice; make it idempotent or skip one.</td></tr>
+      <tr><th scope="row">Vercel Cron</th><td><code>0 0 1,15 * *</code><br><code>0 0 * * 1</code></td><td class="st st-approx">Approximate</td><td>Vercel Cron can't OR day-of-month with day-of-week, so this uses two schedules. On days matching both, the job runs twice; make it idempotent or skip one.</td></tr>
+      <tr><th scope="row">Cloudflare Workers</th><td><code>0 0 1,15 * MON</code></td><td class="st st-exact">Exact</td><td>Cloudflare doesn't document how it combines day-of-month and day-of-week. If it matters, split into two triggers.</td></tr>
+      </tbody>
+    </table>
+    <p class="small muted">UTC-only conversions use the offset in effect on 2027-01-15. Open the tool for your own time zone, the next run times and DST warnings.</p>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <p class="privacy"><strong>Runs entirely in your browser. Nothing is uploaded.</strong> No cookies, no analytics, no third-party requests.</p>
+      <p>Spotted a mistake? <a href="https://github.com/boxed-dev/cronshift/issues/new">Send feedback</a>.</p>
+      <p class="small">Expressions on this page are generated by the same code as the CronShift tool. Platform behaviour per public documentation as of December 2026.</p>
+    </div>
+  </footer>
+</body>
+</html>

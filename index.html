@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CronShift: convert cron to systemd, GitHub Actions, Kubernetes, EventBridge and more</title>
+  <meta name="description" content="Paste a cron, Quartz, EventBridge or systemd schedule. See it in plain English, the next 10 run times in any time zone, and exact conversions with DST and lossy-conversion warnings. Runs in your browser.">
+  <link rel="canonical" href="https://boxed-dev.github.io/cronshift/" data-site-url="/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CronShift">
+  <meta property="og:title" content="CronShift: one schedule, every scheduler">
+  <meta property="og:description" content="Translate cron, Quartz, EventBridge and systemd schedules. Next runs in any time zone, honest warnings when a conversion can't be exact.">
+  <meta property="og:url" content="https://boxed-dev.github.io/cronshift/" data-site-url="/">
+  <meta property="og:image" content="https://boxed-dev.github.io/cronshift/og.png" data-site-url="/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316202A'/%3E%3Cpath d='M7 9h18M7 16h18M7 23h18' stroke='%2346596B' stroke-width='2'/%3E%3Cpath d='M11 6v6M19 13v6M15 20v6' stroke='%235CC8F2' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <!-- ANALYTICS: if the owner approves a privacy-friendly, cookie-less analytics
+       provider, paste its snippet here (and update the privacy line in the footer).
+       Nothing is loaded today. -->
+</head>
+<body>
+  <a class="skip" href="#schedule">Skip to the schedule input</a>
+  <header class="masthead">
+    <div class="wrap masthead-row">
+      <a class="brand" href="./" aria-label="CronShift home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9h22M5 16h22M5 23h22" class="rail"/><path d="M11 6v6M19 13v6M15 20v6" class="tick"/></svg>
+        <span>CronShift</span>
+      </a>
+      <nav aria-label="Site">
+        <a href="pages/">Guides</a>
+        <a href="#feedback">Feedback</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap intro" aria-labelledby="title">
+      <h1 id="title">One schedule, every scheduler.</h1>
+      <p class="lede">Paste a cron, Quartz, EventBridge or systemd schedule. Read it in plain English, check the next runs in your time zone, and copy it for crontab, Kubernetes, GitHub Actions, systemd, EventBridge, Quartz, Vercel or Cloudflare. When a conversion can't be exact, CronShift says so.</p>
+
+      <form class="console" id="form" autocomplete="off" onsubmit="return false">
+        <label class="field-label" for="schedule">Schedule</label>
+        <input id="schedule" name="expr" class="expr-input" spellcheck="false" autocapitalize="off"
+               value="*/15 9-17 * * 1-5" aria-describedby="examples-label">
+        <div class="controls">
+          <div class="control">
+            <label for="format">Read as</label>
+            <select id="format" name="from">
+              <option value="auto">Auto-detect</option>
+              <option value="cron">Standard cron (5 fields)</option>
+              <option value="quartz">Quartz (6–7 fields)</option>
+              <option value="eventbridge">AWS EventBridge</option>
+              <option value="systemd">systemd OnCalendar</option>
+            </select>
+          </div>
+          <div class="control control-tz">
+            <label for="tz">Time zone</label>
+            <input id="tz" name="tz" list="tz-list" spellcheck="false" autocapitalize="off">
+            <datalist id="tz-list"></datalist>
+          </div>
+          <button type="button" class="button" id="share">Copy share link</button>
+        </div>
+        <div class="examples">
+          <span id="examples-label">Try</span>
+          <button type="button" class="chip" data-expr="*/5 * * * *">*/5 * * * *</button>
+          <button type="button" class="chip" data-expr="0 9 * * 1-5">0 9 * * 1-5</button>
+          <button type="button" class="chip" data-expr="0 0 1,15 * 1">0 0 1,15 * 1</button>
+          <button type="button" class="chip" data-expr="cron(0 12 ? * 6L *)">cron(0 12 ? * 6L *)</button>
+          <button type="button" class="chip" data-expr="Mon..Fri *-*-* 09:00:00">Mon..Fri *-*-* 09:00:00</button>
+          <button type="button" class="chip" data-expr="0 0/30 * * * ?">0 0/30 * * * ?</button>
+          <button type="button" class="chip" data-expr="rate(5 minutes)">rate(5 minutes)</button>
+          <button type="button" class="chip" data-expr="30 2 * * *">30 2 * * *</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="wrap results" id="results" aria-live="polite" aria-busy="true">
+      <noscript><p class="error">CronShift needs JavaScript to read schedules. It runs entirely in your browser.</p></noscript>
+    </section>
+
+    <section class="wrap support-row" aria-label="Support CronShift">
+      <div class="sponsor" id="sponsor"></div>
+      <div class="monitor" id="monitor"></div>
+    </section>
+
+    <section class="wrap guides" aria-labelledby="guides-title">
+      <h2 id="guides-title">Guides</h2>
+      <ul class="guide-list" id="guide-list">
+        <!-- GUIDES:START -->
+        <li><a href="pages/cron-every-minute/">Cron every minute</a></li>
+        <li><a href="pages/cron-every-5-minutes/">Cron every 5 minutes</a></li>
+        <li><a href="pages/cron-every-10-minutes/">Cron every 10 minutes</a></li>
+        <li><a href="pages/cron-every-15-minutes/">Cron every 15 minutes</a></li>
+        <li><a href="pages/cron-every-30-minutes/">Cron every 30 minutes</a></li>
+        <li><a href="pages/cron-every-hour/">Cron every hour</a></li>
+        <li><a href="pages/cron-every-2-hours/">Cron every 2 hours</a></li>
+        <li><a href="pages/cron-every-day-at-midnight/">Cron every day at midnight</a></li>
+        <li><a href="pages/cron-every-day-at-9am/">Cron every day at 9am</a></li>
+        <li><a href="pages/cron-every-monday-at-9am/">Cron every Monday at 9am</a></li>
+        <li><a href="pages/cron-weekdays-only/">Cron on weekdays only</a></li>
+        <li><a href="pages/cron-weekends-only/">Cron on weekends only</a></li>
+        <li><a href="pages/cron-twice-a-day/">Cron twice a day</a></li>
+        <li><a href="pages/cron-first-day-of-month/">Cron on the first day of the month</a></li>
+        <li><a href="pages/cron-last-day-of-month/">Cron on the last day of the month</a></li>
+        <li><a href="pages/cron-first-monday-of-month/">Cron on the first Monday of the month</a></li>
+        <li><a href="pages/cron-to-systemd-timer/">Convert cron to a systemd timer</a></li>
+        <li><a href="pages/cron-to-github-actions-schedule/">Convert cron to a GitHub Actions schedule</a></li>
+        <li><a href="pages/cron-to-kubernetes-cronjob/">Convert cron to a Kubernetes CronJob</a></li>
+        <li><a href="pages/aws-eventbridge-cron-vs-cron/">AWS EventBridge cron vs cron</a></li>
+        <li><a href="pages/cron-day-of-month-and-day-of-week/">Cron day-of-month and day-of-week: why both means OR</a></li>
+        <li><a href="pages/cron-time-zones-and-dst/">Cron, time zones and daylight saving time</a></li>
+        <li><a href="pages/">All guides</a></li>
+        <!-- GUIDES:END -->
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <p class="privacy"><strong>Runs entirely in your browser. Nothing is uploaded.</strong> No cookies, no analytics, no third-party requests.</p>
+      <p id="feedback" class="feedback" tabindex="-1"></p>
+      <p class="small">Conversions follow each platform's public documentation as of December 2026. Check critical schedules with the platform's own tools (for example <code>systemd-analyze calendar</code>).</p>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
